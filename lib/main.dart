@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:file_picker/file_picker.dart' deferred as file_picker;
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syncfusion_flutter_pdf/pdf.dart' deferred as pdf;
@@ -18,6 +19,7 @@ class OsnLearningApp extends StatelessWidget {
     return MaterialApp(
       title: 'Ayo Belajar OSN SD',
       debugShowCheckedModeBanner: false,
+      scrollBehavior: const _AppScrollBehavior(),
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(
@@ -44,6 +46,19 @@ class OsnLearningApp extends StatelessWidget {
       home: const YearSelectionScreen(),
     );
   }
+}
+
+class _AppScrollBehavior extends MaterialScrollBehavior {
+  const _AppScrollBehavior();
+
+  @override
+  Set<PointerDeviceKind> get dragDevices => {
+    PointerDeviceKind.touch,
+    PointerDeviceKind.mouse,
+    PointerDeviceKind.trackpad,
+    PointerDeviceKind.stylus,
+    PointerDeviceKind.unknown,
+  };
 }
 
 class _QuestionVisual extends StatelessWidget {
@@ -1052,9 +1067,8 @@ class ReleasePage extends StatelessWidget {
                       children: [
                         Text(
                           'Apa yang baru',
-                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                fontWeight: FontWeight.w900,
-                              ),
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(fontWeight: FontWeight.w900),
                         ),
                         const SizedBox(height: 10),
                         const Text(
@@ -1571,207 +1585,214 @@ class _PracticeScreenState extends State<PracticeScreen> {
               itemBuilder: (context, index) {
                 final question = widget.questions[index];
                 final selected = _answers[index];
-                return SingleChildScrollView(
-                  padding: EdgeInsets.all(
-                    MediaQuery.sizeOf(context).width < 600 ? 16 : 28,
-                  ),
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 780),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          if (_submitted)
-                            Container(
-                              margin: const EdgeInsets.only(bottom: 12),
-                              padding: const EdgeInsets.all(14),
-                              decoration: BoxDecoration(
-                                color: selected == question.correctIndex
-                                    ? const Color(0xFFEAF7EE)
-                                    : const Color(0xFFFFEEEE),
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                              child: Text(
-                                selected == question.correctIndex
-                                    ? 'Jawabanmu benar'
-                                    : 'Jawabanmu belum tepat',
-                                style: TextStyle(
+                return Scrollbar(
+                  thumbVisibility: true,
+                  child: SingleChildScrollView(
+                    primary: true,
+                    physics: const ClampingScrollPhysics(),
+                    padding: EdgeInsets.all(
+                      MediaQuery.sizeOf(context).width < 600 ? 16 : 28,
+                    ),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 780),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (_submitted)
+                              Container(
+                                margin: const EdgeInsets.only(bottom: 12),
+                                padding: const EdgeInsets.all(14),
+                                decoration: BoxDecoration(
                                   color: selected == question.correctIndex
-                                      ? const Color(0xFF15803D)
-                                      : const Color(0xFFC62828),
-                                  fontWeight: FontWeight.w900,
+                                      ? const Color(0xFFEAF7EE)
+                                      : const Color(0xFFFFEEEE),
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                                child: Text(
+                                  selected == question.correctIndex
+                                      ? 'Jawabanmu benar'
+                                      : 'Jawabanmu belum tepat',
+                                  style: TextStyle(
+                                    color: selected == question.correctIndex
+                                        ? const Color(0xFF15803D)
+                                        : const Color(0xFFC62828),
+                                    fontWeight: FontWeight.w900,
+                                  ),
                                 ),
                               ),
-                            ),
-                          Container(
-                            padding: const EdgeInsets.all(18),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(18),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Soal ${question.number} • ${question.category}',
-                                  style: const TextStyle(
-                                    color: Color(0xFF4F46E5),
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                                const SizedBox(height: 12),
-                                Text(
-                                  question.question,
-                                  style: const TextStyle(
-                                    fontSize: 19,
-                                    height: 1.45,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          if (question.visualType != null) ...[
-                            const SizedBox(height: 16),
-                            _QuestionVisual(type: question.visualType!),
-                          ],
-                          const SizedBox(height: 16),
-                          ...List.generate(question.options.length, (option) {
-                            final chosen = selected == option;
-                            var color = chosen
-                                ? const Color(0xFF4F46E5)
-                                : const Color(0xFF4B5068);
-                            if (_submitted && option == question.correctIndex) {
-                              color = const Color(0xFF15803D);
-                            } else if (_submitted &&
-                                chosen &&
-                                option != question.correctIndex) {
-                              color = const Color(0xFFC62828);
-                            }
-                            return Padding(
-                              padding: const EdgeInsets.only(bottom: 8),
-                              child: OutlinedButton(
-                                onPressed: _submitted
-                                    ? null
-                                    : () => setState(
-                                        () => _answers[index] = option,
-                                      ),
-                                style: OutlinedButton.styleFrom(
-                                  foregroundColor: color,
-                                  backgroundColor: chosen
-                                      ? color.withValues(alpha: 0.07)
-                                      : Colors.white,
-                                  side: BorderSide(
-                                    color: color,
-                                    width: chosen ? 2 : 1,
-                                  ),
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 14,
-                                    horizontal: 14,
-                                  ),
-                                  alignment: Alignment.centerLeft,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                ),
-                                child: Row(
-                                  children: [
-                                    Text(
-                                      String.fromCharCode(65 + option),
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.w900,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 12),
-                                    Expanded(
-                                      child: Text(question.options[option]),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            );
-                          }),
-                          if (_submitted) ...[
-                            const SizedBox(height: 8),
                             Container(
-                              padding: const EdgeInsets.all(14),
+                              padding: const EdgeInsets.all(18),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF1E1B4B),
-                                borderRadius: BorderRadius.circular(14),
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(18),
                               ),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Text(
-                                    'Pembahasan singkat',
-                                    style: TextStyle(
-                                      color: Colors.amber,
-                                      fontWeight: FontWeight.w900,
+                                  Text(
+                                    'Soal ${question.number} • ${question.category}',
+                                    style: const TextStyle(
+                                      color: Color(0xFF4F46E5),
+                                      fontWeight: FontWeight.w800,
                                     ),
                                   ),
-                                  const SizedBox(height: 8),
+                                  const SizedBox(height: 12),
                                   Text(
-                                    question.steps.join('\n\n'),
+                                    question.question,
                                     style: const TextStyle(
-                                      color: Colors.white,
-                                      height: 1.5,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 10),
-                                  Text(
-                                    'Jawaban: ${question.answer}',
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w900,
+                                      fontSize: 19,
+                                      height: 1.45,
+                                      fontWeight: FontWeight.w800,
                                     ),
                                   ),
                                 ],
                               ),
                             ),
-                            const SizedBox(height: 10),
-                            OutlinedButton.icon(
-                              onPressed: () => _openYoutubeReference(question),
-                              icon: const Icon(
-                                Icons.play_circle_fill,
-                                color: Color(0xFFE53935),
-                              ),
-                              label: Text(_youtubeReferenceTitle(question)),
-                            ),
-                          ],
-                          const SizedBox(height: 18),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: OutlinedButton.icon(
-                                  onPressed: index > 0
-                                      ? () => _goTo(index - 1)
-                                      : null,
-                                  icon: const Icon(Icons.chevron_left),
-                                  label: const Text('Sebelumnya'),
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: index < widget.questions.length - 1
-                                    ? FilledButton.icon(
-                                        onPressed: () => _goTo(index + 1),
-                                        icon: const Icon(Icons.chevron_right),
-                                        iconAlignment: IconAlignment.end,
-                                        label: const Text('Berikutnya'),
-                                      )
-                                    : FilledButton.icon(
-                                        onPressed: _submit,
-                                        icon: const Icon(Icons.send),
-                                        label: Text(
-                                          _submitted
-                                              ? 'Submit lagi'
-                                              : 'Submit latihan',
+                            if (question.visualType != null) ...[
+                              const SizedBox(height: 16),
+                              _QuestionVisual(type: question.visualType!),
+                            ],
+                            const SizedBox(height: 16),
+                            ...List.generate(question.options.length, (option) {
+                              final chosen = selected == option;
+                              var color = chosen
+                                  ? const Color(0xFF4F46E5)
+                                  : const Color(0xFF4B5068);
+                              if (_submitted &&
+                                  option == question.correctIndex) {
+                                color = const Color(0xFF15803D);
+                              } else if (_submitted &&
+                                  chosen &&
+                                  option != question.correctIndex) {
+                                color = const Color(0xFFC62828);
+                              }
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: 8),
+                                child: OutlinedButton(
+                                  onPressed: _submitted
+                                      ? null
+                                      : () => setState(
+                                          () => _answers[index] = option,
+                                        ),
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: color,
+                                    backgroundColor: chosen
+                                        ? color.withValues(alpha: 0.07)
+                                        : Colors.white,
+                                    side: BorderSide(
+                                      color: color,
+                                      width: chosen ? 2 : 1,
+                                    ),
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 14,
+                                      horizontal: 14,
+                                    ),
+                                    alignment: Alignment.centerLeft,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Text(
+                                        String.fromCharCode(65 + option),
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w900,
                                         ),
                                       ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Text(question.options[option]),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            }),
+                            if (_submitted) ...[
+                              const SizedBox(height: 8),
+                              Container(
+                                padding: const EdgeInsets.all(14),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF1E1B4B),
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Text(
+                                      'Pembahasan singkat',
+                                      style: TextStyle(
+                                        color: Colors.amber,
+                                        fontWeight: FontWeight.w900,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      question.steps.join('\n\n'),
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        height: 1.5,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 10),
+                                    Text(
+                                      'Jawaban: ${question.answer}',
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w900,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+                              OutlinedButton.icon(
+                                onPressed: () =>
+                                    _openYoutubeReference(question),
+                                icon: const Icon(
+                                  Icons.play_circle_fill,
+                                  color: Color(0xFFE53935),
+                                ),
+                                label: Text(_youtubeReferenceTitle(question)),
                               ),
                             ],
-                          ),
-                        ],
+                            const SizedBox(height: 18),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: OutlinedButton.icon(
+                                    onPressed: index > 0
+                                        ? () => _goTo(index - 1)
+                                        : null,
+                                    icon: const Icon(Icons.chevron_left),
+                                    label: const Text('Sebelumnya'),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: index < widget.questions.length - 1
+                                      ? FilledButton.icon(
+                                          onPressed: () => _goTo(index + 1),
+                                          icon: const Icon(Icons.chevron_right),
+                                          iconAlignment: IconAlignment.end,
+                                          label: const Text('Berikutnya'),
+                                        )
+                                      : FilledButton.icon(
+                                          onPressed: _submit,
+                                          icon: const Icon(Icons.send),
+                                          label: Text(
+                                            _submitted
+                                                ? 'Submit lagi'
+                                                : 'Submit latihan',
+                                          ),
+                                        ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -2738,8 +2759,10 @@ class _QuestionView extends StatelessWidget {
     final correct = selectedAnswer == question.correctIndex;
     final guide = _reasoningGuide(question);
     return Scrollbar(
-      thumbVisibility: false,
+      thumbVisibility: true,
       child: SingleChildScrollView(
+        primary: true,
+        physics: const ClampingScrollPhysics(),
         padding: EdgeInsets.all(
           MediaQuery.sizeOf(context).width < 600 ? 16 : 28,
         ),

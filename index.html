@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base href="/OSN_SD/">
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Bank latihan Matematika SD OSN dengan pembahasan bertahap.">
+  <meta name="theme-color" content="#2B2559">
+  <meta property="og:title" content="Ayo Belajar OSN SD">
+  <meta property="og:description" content="Latihan soal Matematika SD OSN dengan pembahasan bertahap.">
+  <meta property="og:type" content="website">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Belajar OSN SD">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <title>Ayo Belajar OSN SD</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #f7faff;
+    }
+    #app-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #5b8def, #7c72e8 60%, #ef83a5);
+      color: white;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      transition: opacity 180ms ease;
+    }
+    #app-loader .loader-card { text-align: center; }
+    #app-loader .spinner {
+      width: 36px;
+      height: 36px;
+      margin: 0 auto 14px;
+      border: 4px solid rgba(255,255,255,.35);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div id="app-loader" role="status" aria-label="Memuat aplikasi">
+    <div class="loader-card">
+      <div class="spinner"></div>
+      <strong>Memuat Ayo Belajar OSN SD</strong>
+    </div>
+  </div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var loader = document.getElementById('app-loader');
+      if (!loader) return;
+      loader.style.opacity = '0';
+      window.setTimeout(function () { loader.remove(); }, 180);
+    });
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

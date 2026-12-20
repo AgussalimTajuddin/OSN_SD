@@ -1,11 +1,11 @@
 {
-    "name": "media_ajar_osk_sd",
-    "short_name": "media_ajar_osk_sd",
+    "name": "Ayo Belajar OSN SD",
+    "short_name": "Belajar OSN",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#F7FAFF",
+    "theme_color": "#2B2559",
+    "description": "Bank latihan Matematika SD OSN dengan pembahasan bertahap.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

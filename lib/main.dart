@@ -1,9 +1,9 @@
 import 'dart:convert';
 
-import 'package:file_picker/file_picker.dart';
+import 'package:file_picker/file_picker.dart' deferred as file_picker;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:syncfusion_flutter_pdf/pdf.dart';
+import 'package:syncfusion_flutter_pdf/pdf.dart' deferred as pdf;
 import 'package:url_launcher/url_launcher.dart';
 
 void main() {
@@ -650,9 +650,10 @@ class _AdminUploadScreenState extends State<AdminUploadScreen> {
       _message = 'Memilih file dari perangkat...';
     });
     try {
-      final files = await FilePicker.pickFiles(
+      await file_picker.loadLibrary();
+      final files = await file_picker.FilePicker.pickFiles(
         dialogTitle: 'Pilih file soal',
-        type: FileType.custom,
+        type: file_picker.FileType.custom,
         allowedExtensions: const ['txt', 'json', 'pdf'],
       );
       if (!mounted) return;
@@ -669,8 +670,9 @@ class _AdminUploadScreenState extends State<AdminUploadScreen> {
       String text;
       if ((file.extension ?? '').toLowerCase() == 'pdf') {
         setState(() => _message = 'Membaca teks dari PDF...');
-        final document = PdfDocument(inputBytes: bytes);
-        text = PdfTextExtractor(document).extractText();
+        await pdf.loadLibrary();
+        final document = pdf.PdfDocument(inputBytes: bytes);
+        text = pdf.PdfTextExtractor(document).extractText();
         document.dispose();
       } else {
         setState(() => _message = 'Membaca file teks...');
@@ -914,6 +916,220 @@ class _AdminUploadScreenState extends State<AdminUploadScreen> {
   }
 }
 
+class ReleasePage extends StatelessWidget {
+  const ReleasePage({super.key});
+
+  static const String version = '1.0.0';
+  static const String apkUrl =
+      'https://github.com/AgussalimTajuddin/OSN_SD/releases/latest/download/app-release.apk';
+
+  Future<void> _openUrl(String url) async {
+    await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isWide = MediaQuery.sizeOf(context).width >= 760;
+    return Scaffold(
+      backgroundColor: const Color(0xFFF7FAFF),
+      appBar: AppBar(
+        backgroundColor: const Color(0xFF2B2559),
+        foregroundColor: Colors.white,
+        title: const Text('Release'),
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 920),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFF5B8DEF), Color(0xFF7C72E8)],
+                    ),
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white24,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: const Text(
+                          'Versi $version',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      const Text(
+                        'Ayo Belajar OSN SD',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 28,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'Bank latihan Matematika SD OSN dengan pembahasan bertahap.',
+                        style: TextStyle(color: Colors.white70),
+                      ),
+                      const SizedBox(height: 18),
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 10,
+                        children: [
+                          FilledButton.icon(
+                            onPressed: () => _openUrl(apkUrl),
+                            icon: const Icon(Icons.android),
+                            label: const Text('Unduh APK'),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: Colors.white,
+                              foregroundColor: const Color(0xFF4F46E5),
+                            ),
+                          ),
+                          OutlinedButton.icon(
+                            onPressed: () => _openUrl(
+                              'https://github.com/AgussalimTajuddin/OSN_SD/releases',
+                            ),
+                            icon: const Icon(Icons.open_in_new),
+                            label: const Text('Lihat semua release'),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: Colors.white,
+                              side: const BorderSide(color: Colors.white54),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 18),
+                GridView.count(
+                  crossAxisCount: isWide ? 3 : 1,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  crossAxisSpacing: 12,
+                  mainAxisSpacing: 12,
+                  childAspectRatio: isWide ? 1.55 : 3.2,
+                  children: const [
+                    _ReleaseFeature(
+                      icon: Icons.school,
+                      title: 'Soal per tahun',
+                      detail: 'Pilihan soal 2023 hingga 2026.',
+                    ),
+                    _ReleaseFeature(
+                      icon: Icons.route,
+                      title: 'Pembahasan bertahap',
+                      detail: 'Belajar dari langkah-langkah penyelesaian.',
+                    ),
+                    _ReleaseFeature(
+                      icon: Icons.upload_file,
+                      title: 'Upload soal admin',
+                      detail: 'Dukung JSON, teks, dan PDF.',
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 18),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(18),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Apa yang baru',
+                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                                fontWeight: FontWeight.w900,
+                              ),
+                        ),
+                        const SizedBox(height: 10),
+                        const Text(
+                          '- Rilis awal aplikasi pembelajaran OSN SD.\n'
+                          '- Latihan pilihan ganda dan pembahasan interaktif.\n'
+                          '- Unggah soal JSON, teks, atau PDF melalui halaman Admin.',
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ReleaseFeature extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String detail;
+
+  const _ReleaseFeature({
+    required this.icon,
+    required this.title,
+    required this.detail,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: const Color(0xFFEFEEFF),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(icon, color: const Color(0xFF4F46E5)),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(fontWeight: FontWeight.w900),
+                  ),
+                  Text(
+                    detail,
+                    style: const TextStyle(
+                      color: Color(0xFF7A8099),
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class YearSelectionScreen extends StatefulWidget {
   const YearSelectionScreen({super.key});
 
@@ -1096,24 +1312,50 @@ class _YearSelectionScreenState extends State<YearSelectionScreen> {
                       }).toList(),
                     ),
                     const SizedBox(height: 18),
-                    OutlinedButton.icon(
-                      onPressed: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => const AdminUploadScreen(),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 10,
+                      runSpacing: 10,
+                      children: [
+                        OutlinedButton.icon(
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => const ReleasePage(),
+                              ),
+                            );
+                          },
+                          icon: const Icon(Icons.new_releases_outlined),
+                          label: const Text('Halaman Release'),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: Colors.white,
+                            side: const BorderSide(color: Colors.white54),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 18,
+                              vertical: 12,
+                            ),
                           ),
-                        );
-                      },
-                      icon: const Icon(Icons.admin_panel_settings),
-                      label: const Text('Halaman Admin'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.white,
-                        side: const BorderSide(color: Colors.white54),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 18,
-                          vertical: 12,
                         ),
-                      ),
+                        OutlinedButton.icon(
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => const AdminUploadScreen(),
+                              ),
+                            );
+                          },
+                          icon: const Icon(Icons.admin_panel_settings),
+                          label: const Text('Halaman Admin'),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: Colors.white,
+                            side: const BorderSide(color: Colors.white54),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 18,
+                              vertical: 12,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),

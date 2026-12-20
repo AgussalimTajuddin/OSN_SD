@@ -1,17 +1,23 @@
-# media_ajar_osk_sd
+# Ayo Belajar OSN SD
 
-A new Flutter project.
+Aplikasi latihan Matematika Sekolah Dasar untuk Olimpiade Sains Nasional.
 
-## Getting Started
+## Fitur
 
-This project is a starting point for a Flutter application.
+- Bank soal OSN SD 2023-2026.
+- Pembahasan bertahap dan latihan pilihan ganda.
+- Unggah soal JSON, teks, atau PDF melalui halaman Admin.
+- Halaman Release dengan tautan unduhan APK dan catatan perubahan.
 
-A few resources to get you started if this is your first Flutter project:
+## Jalankan
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```powershell
+flutter pub get
+flutter run
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Build release web
+
+```powershell
+flutter build web --release --no-web-resources-cdn
+```
